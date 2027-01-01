@@ -21,6 +21,13 @@ def parse_input(user_input):
 
 
 @input_error
+def hello(args):
+    if args:
+        return "Invalid command."
+    return "How can I help you?"
+
+
+@input_error
 def add_contact(args, contacts):
     name, phone = args
     contacts[name] = phone
@@ -31,7 +38,6 @@ def add_contact(args, contacts):
 def change_contact(args, contacts):
     name, phone = args
 
-    
     contacts[name]
 
     contacts[name] = phone
@@ -40,12 +46,18 @@ def change_contact(args, contacts):
 
 @input_error
 def show_phone(args, contacts):
+    if len(args) > 1:
+        return "Invalid command. Use: phone username"
+
     name = args[0]
     return contacts[name]
 
 
 @input_error
-def show_all(contacts):
+def show_all(args, contacts):
+    if args:
+        return "Invalid command."
+
     if not contacts:
         return "No contacts saved."
 
@@ -55,6 +67,13 @@ def show_all(contacts):
         result.append(f"{name}: {phone}")
 
     return "\n".join(result)
+
+
+def close_bot(args):
+    if args:
+        return False, "Invalid command."
+
+    return True, "Good bye!"
 
 
 def main():
@@ -72,18 +91,14 @@ def main():
         command, args = parse_input(user_input)
 
         if command in ["close", "exit"]:
-            if args:
-                print("Invalid command.")
-                continue
+            should_exit, response = close_bot(args)
+            print(response)
 
-            print("Good bye!")
-            break
+            if should_exit:
+                break
 
         elif command == "hello":
-            if args:
-                print("Invalid command.")
-            else:
-                print("How can I help you?")
+            print(hello(args))
 
         elif command == "add":
             print(add_contact(args, contacts))
@@ -95,10 +110,7 @@ def main():
             print(show_phone(args, contacts))
 
         elif command == "all":
-            if args:
-                print("Invalid command.")
-            else:
-                print(show_all(contacts))
+            print(show_all(args, contacts))
 
         else:
             print("Invalid command.")
